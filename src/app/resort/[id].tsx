@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { resortById } from '@/data/resorts';
-import { overnightWindow, snowBetween, snowNextHours, upcomingDays } from '@/lib/forecast';
+import { snowLastNight, snowNextHours, snowPastHours, upcomingDays } from '@/lib/forecast';
 import { dayLabel, feet, snow, temp, weatherIcon, wind } from '@/lib/format';
 import { useForecasts } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
@@ -22,7 +22,6 @@ export default function ResortDetail() {
 
   const summitDays = f ? upcomingDays(f.summit, f.utcOffsetSeconds) : [];
   const baseDays = f ? upcomingDays(f.base, f.utcOffsetSeconds) : [];
-  const night = f ? overnightWindow(f.utcOffsetSeconds) : undefined;
   const maxDay = Math.max(1, ...summitDays.map((d) => d.snowIn));
 
   return (
@@ -40,11 +39,19 @@ export default function ResortDetail() {
       ) : (
         <>
           <View style={styles.tiles}>
-            <View style={[styles.tile, { backgroundColor: t.pastSoft }]}>
-              <Text style={[styles.tileLabel, { color: t.past }]}>{night!.label} · 4 PM–8 AM</Text>
-              <Text style={[styles.tileBig, { color: t.past }]}>{snow(snowBetween(f.summit, night!.startSec, night!.endSec))}</Text>
-              <Text style={[styles.tileSmall, { color: t.past }]}>base {snow(snowBetween(f.base, night!.startSec, night!.endSec))}</Text>
-            </View>
+            {[
+              { label: 'Last night', summit: snowLastNight(f.summit, f.utcOffsetSeconds), base: snowLastNight(f.base, f.utcOffsetSeconds) },
+              { label: 'Past 3 days', summit: snowPastHours(f.summit, 72), base: snowPastHours(f.base, 72) },
+              { label: 'Past 7 days', summit: snowPastHours(f.summit, 168), base: snowPastHours(f.base, 168) },
+            ].map((p) => (
+              <View key={p.label} style={[styles.tile, { backgroundColor: t.pastSoft }]}>
+                <Text style={[styles.tileLabel, { color: t.past }]}>{p.label}</Text>
+                <Text style={[styles.tileBig, { color: t.past }]}>{snow(p.summit)}</Text>
+                <Text style={[styles.tileSmall, { color: t.past }]}>base {snow(p.base)}</Text>
+              </View>
+            ))}
+          </View>
+          <View style={styles.tiles}>
             {WINDOWS.map((w) => (
               <View key={w.hours} style={[styles.tile, { backgroundColor: t.card }]}>
                 <Text style={[styles.tileLabel, { color: t.muted }]}>Next {w.label}</Text>

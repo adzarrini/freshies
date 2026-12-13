@@ -10,4 +10,4 @@
 - [ ] Phase 8: Cloudflare Worker (forecast cache, scheduled checks, push alerts)
 
 ## Ideas
-- [ ] Make the overnight window (4 PM–8 AM, switches to tonight at noon) adjustable in settings
+- [ ] Make the last-night window (4 PM–8 AM) adjustable in settings

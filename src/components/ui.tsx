@@ -10,10 +10,10 @@ export const WINDOWS: { hours: Window; label: string }[] = [
   { hours: 168, label: '7 days' },
 ];
 
-/** What the resort list ranks by: overnight snow, or a forecast window in hours. */
-export type Sort = 'overnight' | Window;
+/** What the resort list ranks by: snow that fell last night, or a forecast window in hours. */
+export type Sort = 'lastNight' | Window;
 export const SORTS: { key: Sort; label: string }[] = [
-  { key: 'overnight', label: 'Overnight' },
+  { key: 'lastNight', label: 'Last night' },
   ...WINDOWS.map((w) => ({ key: w.hours, label: w.label })),
 ];
 
@@ -31,7 +31,7 @@ export function SortPicker({ value, onChange }: { value: Sort; onChange: (s: Sor
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
           >
-            <Text style={[styles.segText, { color: on ? (w.key === 'overnight' ? t.past : t.text) : t.muted }]}>{w.label}</Text>
+            <Text style={[styles.segText, { color: on ? (w.key === 'lastNight' ? t.past : t.text) : t.muted }]}>{w.label}</Text>
           </Pressable>
         );
       })}
@@ -74,7 +74,7 @@ function BarSlot({ bar, max, height, color, labelColor }: { bar: Bar; max: numbe
   );
 }
 
-/** Bar chart of daily snowfall with the amount and day under each bar. `past` (overnight snow)
+/** Bar chart of daily snowfall with the amount and day under each bar. `past` (last night's snow)
  * is drawn first, in its own color on a tinted background, split off from the forecast days.
  * `max` is shared across cards so bars compare between resorts. */
 export function SnowBars({ days, past, max, height = 28 }: { days: Bar[]; past?: Bar; max: number; height?: number }) {

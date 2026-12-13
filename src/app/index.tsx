@@ -2,47 +2,47 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { RESORTS, type Resort } from '@/data/resorts';
-import { overnightWindow, snowBetween, snowNextHours, upcomingDays, type Overnight, type ResortForecast } from '@/lib/forecast';
+import { snowLastNight, snowNextHours, snowPastHours, upcomingDays, type ResortForecast } from '@/lib/forecast';
 import { ago, dayLabel, feet, snow } from '@/lib/format';
 import { refresh, useForecasts } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 import { PassPill, SnowBars, SortPicker, SORTS, type Sort } from '@/components/ui';
 
-type Row = { resort: Resort; forecast?: ResortForecast; summit: number; base: number; days: { label: string; value: number }[]; night?: Overnight; nightSnow: number };
+type Row = { resort: Resort; forecast?: ResortForecast; summit: number; base: number; days: { label: string; value: number }[]; nightSnow: number; past3: number; past7: number };
 
 export default function ResortList() {
   const t = useTheme();
   const { forecasts, loading, error, updatedAt } = useForecasts();
-  const [win, setWin] = useState<Sort>('overnight');
+  const [win, setWin] = useState<Sort>('lastNight');
 
   const rows: Row[] = useMemo(() => {
     const list = RESORTS.map((resort) => {
       const f = forecasts[resort.id];
-      const night = f ? overnightWindow(f.utcOffsetSeconds) : undefined;
       const total = (e: 'summit' | 'base') =>
-        !f || !night ? 0 : win === 'overnight' ? snowBetween(f[e], night.startSec, night.endSec) : snowNextHours(f[e], win);
+        !f ? 0 : win === 'lastNight' ? snowLastNight(f[e], f.utcOffsetSeconds) : snowNextHours(f[e], win);
       return {
         resort,
         forecast: f,
         summit: total('summit'),
         base: total('base'),
-        night,
-        nightSnow: f && night ? snowBetween(f.summit, night.startSec, night.endSec) : 0,
+        nightSnow: f ? snowLastNight(f.summit, f.utcOffsetSeconds) : 0,
+        past3: f ? snowPastHours(f.summit, 72) : 0,
+        past7: f ? snowPastHours(f.summit, 168) : 0,
         days: f
           ? upcomingDays(f.summit, f.utcOffsetSeconds).map((d, i) => ({ label: dayLabel(d.time, f.utcOffsetSeconds, i), value: d.snowIn }))
           : [],
       };
     });
-    // Most snow first (summit total for the chosen sort: overnight by default), then base total, then name.
-    return list.sort((a, b) => b.summit - a.summit || b.base - a.base || a.resort.name.localeCompare(b.resort.name));
+    // Most snow first (summit total for the chosen sort: last night by default), then base total, then name.
+    // Ties (e.g. a dry night everywhere) fall back to the freshest recent snow.
+    return list.sort(
+      (a, b) =>
+        b.summit - a.summit || b.base - a.base || b.past3 - a.past3 || b.past7 - a.past7 || a.resort.name.localeCompare(b.resort.name),
+    );
   }, [forecasts, win]);
 
   const barMax = Math.max(1, ...rows.flatMap((r) => [r.nightSnow, ...r.days.map((d) => d.value)]));
-  const night = rows.find((r) => r.night)?.night;
-  const sortText =
-    win === 'overnight'
-      ? `${night?.label.toLowerCase() ?? 'overnight'} (4 PM–8 AM)`
-      : `in the next ${SORTS.find((s) => s.key === win)!.label}`;
+  const sortText = win === 'lastNight' ? 'last night (4 PM–8 AM)' : `in the next ${SORTS.find((s) => s.key === win)!.label}`;
 
   return (
     <FlatList
@@ -83,24 +83,30 @@ export default function ResortList() {
               <Text style={[styles.meta, { color: t.muted }]}>
                 {feet(item.resort.baseFt)} – {feet(item.resort.summitFt)}
               </Text>
+              {item.forecast ? (
+                <Text style={[styles.meta, { color: t.past }]}>
+                  Fell in past 3 days <Text style={styles.pastNum}>{snow(item.past3)}</Text> · 7 days{' '}
+                  <Text style={styles.pastNum}>{snow(item.past7)}</Text>
+                </Text>
+              ) : null}
             </View>
             {item.forecast ? (
               <View style={styles.totals}>
-                <Text style={[styles.big, { color: item.summit >= 0.05 ? (win === 'overnight' ? t.past : t.snow) : t.muted }]}>{snow(item.summit)}</Text>
+                <Text style={[styles.big, { color: item.summit >= 0.05 ? (win === 'lastNight' ? t.past : t.snow) : t.muted }]}>{snow(item.summit)}</Text>
                 <Text style={[styles.small, { color: t.muted }]}>base {snow(item.base)}</Text>
               </View>
             ) : null}
           </View>
           {item.days.length ? (
             <View style={{ marginTop: 10 }}>
-              <SnowBars past={{ label: item.night?.label ?? 'Overnight', value: item.nightSnow }} days={item.days} max={barMax} />
+              <SnowBars past={{ label: 'Last night', value: item.nightSnow }} days={item.days} max={barMax} />
             </View>
           ) : null}
         </Pressable>
       )}
       ListFooterComponent={
         <Text style={[styles.footer, { color: t.muted }]} onPress={() => Linking.openURL('https://open-meteo.com/')}>
-          Weather data by Open-Meteo.com · purple bar: overnight snow, 4 PM–8 AM (last night before noon, tonight after) · blue bars: daily forecast for the next 7 days, at the summit
+          Weather data by Open-Meteo.com · purple: snow that already fell (last night is 4 PM–8 AM) · blue: daily forecast for the next 7 days · all at the summit
         </Text>
       }
     />
@@ -119,6 +125,7 @@ const styles = StyleSheet.create({
   rank: { fontSize: 13, fontWeight: '700', width: 16 },
   name: { fontSize: 17, fontWeight: '700', flexShrink: 1 },
   meta: { fontSize: 12.5, marginTop: 2, marginLeft: 22 },
+  pastNum: { fontWeight: '700', fontVariant: ['tabular-nums'] },
   totals: { alignItems: 'flex-end' },
   big: { fontSize: 26, fontWeight: '800', fontVariant: ['tabular-nums'] },
   small: { fontSize: 12.5, fontVariant: ['tabular-nums'] },

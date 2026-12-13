@@ -91,8 +91,8 @@ export async function fetchForecasts(resorts: Resort[]): Promise<Record<string, 
     timezone: 'auto',
     timeformat: 'unixtime',
     forecast_days: '8',
-    // Include yesterday so the hourly data covers the past 24 hours.
-    past_days: '1',
+    // The past week, for last night's and the past 3 and 7 days' snowfall.
+    past_days: '7',
   });
   const res = await fetch(`${API}?${params}`);
   if (!res.ok) throw new Error(`Forecast request failed (HTTP ${res.status})`);
@@ -135,31 +135,22 @@ export function snowBetween(f: ElevationForecast, startSec: number, endSec: numb
 }
 
 /** Overnight = lifts close (4 PM) to first chair (8 AM), resort local time. */
-export const OVERNIGHT_START_HOUR = 16;
-export const OVERNIGHT_END_HOUR = 8;
-/** Before this local hour "overnight" means last night; from it on, tonight. */
-const OVERNIGHT_SWITCH_HOUR = 12;
+const OVERNIGHT_START_HOUR = 16;
+const OVERNIGHT_END_HOUR = 8;
 
-export type Overnight = {
-  label: 'Last night' | 'Tonight';
-  /** Unix seconds. */
-  startSec: number;
-  endSec: number;
-};
+/** Snow that fell last night: 4 PM yesterday to 8 AM today (or to now, if it is earlier than 8 AM). */
+export function snowLastNight(f: ElevationForecast, utcOffsetSeconds: number, nowMs = Date.now()): number {
+  const now = nowMs / 1000;
+  const localMidnight = Math.floor((now + utcOffsetSeconds) / 86400) * 86400 - utcOffsetSeconds;
+  const end = Math.min(now, localMidnight + OVERNIGHT_END_HOUR * 3600);
+  const start = localMidnight - (24 - OVERNIGHT_START_HOUR) * 3600;
+  return snowBetween(f, start, end);
+}
 
-/** The night that decides where to ski: last night in the morning, tonight from noon on. */
-export function overnightWindow(utcOffsetSeconds: number, nowMs = Date.now()): Overnight {
-  const localNow = nowMs / 1000 + utcOffsetSeconds;
-  const localMidnight = Math.floor(localNow / 86400) * 86400;
-  const hour = (localNow - localMidnight) / 3600;
-  const tonight = hour >= OVERNIGHT_SWITCH_HOUR;
-  const endLocal = localMidnight + (tonight ? 24 : 0) * 3600 + OVERNIGHT_END_HOUR * 3600;
-  const startLocal = endLocal - (24 - OVERNIGHT_START_HOUR + OVERNIGHT_END_HOUR) * 3600;
-  return {
-    label: tonight ? 'Tonight' : 'Last night',
-    startSec: startLocal - utcOffsetSeconds,
-    endSec: endLocal - utcOffsetSeconds,
-  };
+/** Snow that fell over the past `hours` hours (model estimate, not a measurement). */
+export function snowPastHours(f: ElevationForecast, hours: number, nowMs = Date.now()): number {
+  const now = nowMs / 1000;
+  return snowBetween(f, now - hours * 3600, now);
 }
 
 /** The forecast days from today on (the API returns today plus 7 more). */
