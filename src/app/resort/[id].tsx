@@ -1,7 +1,7 @@
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { resortById } from '@/data/resorts';
-import { snowNextHours, upcomingDays } from '@/lib/forecast';
+import { snowNextHours, snowPastHours, upcomingDays } from '@/lib/forecast';
 import { dayLabel, feet, snow, temp, weatherIcon, wind } from '@/lib/format';
 import { useForecasts } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
@@ -39,6 +39,11 @@ export default function ResortDetail() {
       ) : (
         <>
           <View style={styles.tiles}>
+            <View style={[styles.tile, { backgroundColor: t.pastSoft }]}>
+              <Text style={[styles.tileLabel, { color: t.past }]}>Last 24 hours</Text>
+              <Text style={[styles.tileBig, { color: t.past }]}>{snow(snowPastHours(f.summit, 24))}</Text>
+              <Text style={[styles.tileSmall, { color: t.past }]}>base {snow(snowPastHours(f.base, 24))}</Text>
+            </View>
             {WINDOWS.map((w) => (
               <View key={w.hours} style={[styles.tile, { backgroundColor: t.card }]}>
                 <Text style={[styles.tileLabel, { color: t.muted }]}>Next {w.label}</Text>

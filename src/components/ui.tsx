@@ -42,32 +42,49 @@ export function PassPill({ pass }: { pass: Pass }) {
   );
 }
 
-/** Bar chart of daily snowfall with the amount and day under each bar.
+type Bar = { label: string; value: number };
+
+/** One bar with its amount and label underneath. */
+function BarSlot({ bar, max, height, color, labelColor }: { bar: Bar; max: number; height: number; color: string; labelColor: string }) {
+  const t = useTheme();
+  const has = bar.value >= 0.05;
+  return (
+    <View style={styles.barSlot}>
+      <View style={{ height, justifyContent: 'flex-end' }}>
+        <View
+          style={{
+            height: has ? Math.max(3, (bar.value / Math.max(max, 1)) * height) : 2,
+            backgroundColor: has ? color : t.line,
+            borderRadius: 2,
+          }}
+        />
+      </View>
+      <Text style={[styles.barValue, { color: has ? labelColor : t.muted }]} numberOfLines={1}>
+        {has ? snow(bar.value) : '0″'}
+      </Text>
+      <Text style={[styles.barDay, { color: labelColor === t.text ? t.muted : labelColor }]} numberOfLines={1}>{bar.label}</Text>
+    </View>
+  );
+}
+
+/** Bar chart of daily snowfall with the amount and day under each bar. `past` (the last 24 hours)
+ * is drawn first, in its own color on a tinted background, split off from the forecast days.
  * `max` is shared across cards so bars compare between resorts. */
-export function SnowBars({ days, max, height = 28 }: { days: { label: string; value: number }[]; max: number; height?: number }) {
+export function SnowBars({ days, past, max, height = 28 }: { days: Bar[]; past?: Bar; max: number; height?: number }) {
   const t = useTheme();
   return (
     <View style={styles.bars}>
-      {days.map((d, i) => {
-        const has = d.value >= 0.05;
-        return (
-          <View key={i} style={styles.barSlot}>
-            <View style={{ height, justifyContent: 'flex-end' }}>
-              <View
-                style={{
-                  height: has ? Math.max(3, (d.value / Math.max(max, 1)) * height) : 2,
-                  backgroundColor: has ? t.snow : t.line,
-                  borderRadius: 2,
-                }}
-              />
-            </View>
-            <Text style={[styles.barValue, { color: has ? t.text : t.muted }]} numberOfLines={1}>
-              {has ? snow(d.value) : '0″'}
-            </Text>
-            <Text style={[styles.barDay, { color: t.muted }]} numberOfLines={1}>{d.label}</Text>
+      {past ? (
+        <>
+          <View style={[styles.pastBox, { backgroundColor: t.pastSoft }]}>
+            <BarSlot bar={past} max={max} height={height} color={t.past} labelColor={t.past} />
           </View>
-        );
-      })}
+          <View style={[styles.divider, { backgroundColor: t.line }]} />
+        </>
+      ) : null}
+      {days.map((d, i) => (
+        <BarSlot key={i} bar={d} max={max} height={height} color={t.snow} labelColor={t.text} />
+      ))}
     </View>
   );
 }
@@ -79,6 +96,8 @@ const styles = StyleSheet.create({
   pill: { borderWidth: 1, borderRadius: 99, paddingHorizontal: 7, paddingVertical: 1 },
   pillText: { fontSize: 11, fontWeight: '700' },
   bars: { flexDirection: 'row', gap: 3 },
+  pastBox: { flex: 1.15, minWidth: 0, flexDirection: 'row', borderRadius: 6, paddingHorizontal: 3, paddingTop: 4, paddingBottom: 2, marginTop: -4, marginBottom: -2 },
+  divider: { width: 1, marginHorizontal: 3 },
   barSlot: { flex: 1, minWidth: 0 },
   barValue: { fontSize: 11, fontWeight: '600', textAlign: 'center', marginTop: 4, fontVariant: ['tabular-nums'] },
   barDay: { fontSize: 10.5, textAlign: 'center', marginTop: 1 },

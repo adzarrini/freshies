@@ -91,6 +91,8 @@ export async function fetchForecasts(resorts: Resort[]): Promise<Record<string, 
     timezone: 'auto',
     timeformat: 'unixtime',
     forecast_days: '8',
+    // Include yesterday so the hourly data covers the past 24 hours.
+    past_days: '1',
   });
   const res = await fetch(`${API}?${params}`);
   if (!res.ok) throw new Error(`Forecast request failed (HTTP ${res.status})`);
@@ -119,6 +121,17 @@ export function snowNextHours(f: ElevationForecast, hours: number, nowMs = Date.
   let total = 0;
   f.hourlyTime.forEach((t, i) => {
     if (t > now && t <= end) total += f.hourlySnowIn[i];
+  });
+  return total;
+}
+
+/** Total snowfall over the past `hours` hours up to `nowMs` (model estimate, not a measurement). */
+export function snowPastHours(f: ElevationForecast, hours: number, nowMs = Date.now()): number {
+  const now = nowMs / 1000;
+  const start = now - hours * 3600;
+  let total = 0;
+  f.hourlyTime.forEach((t, i) => {
+    if (t > start && t <= now) total += f.hourlySnowIn[i];
   });
   return total;
 }

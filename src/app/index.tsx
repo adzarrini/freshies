@@ -2,13 +2,13 @@ import { useMemo, useState } from 'react';
 import { ActivityIndicator, FlatList, Linking, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { RESORTS, type Resort } from '@/data/resorts';
-import { snowNextHours, upcomingDays, type ResortForecast } from '@/lib/forecast';
+import { snowNextHours, snowPastHours, upcomingDays, type ResortForecast } from '@/lib/forecast';
 import { ago, dayLabel, feet, snow } from '@/lib/format';
 import { refresh, useForecasts } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 import { PassPill, SnowBars, WindowPicker, WINDOWS, type Window } from '@/components/ui';
 
-type Row = { resort: Resort; forecast?: ResortForecast; summit: number; base: number; days: { label: string; value: number }[] };
+type Row = { resort: Resort; forecast?: ResortForecast; summit: number; base: number; days: { label: string; value: number }[]; past: number };
 
 export default function ResortList() {
   const t = useTheme();
@@ -23,6 +23,7 @@ export default function ResortList() {
         forecast: f,
         summit: f ? snowNextHours(f.summit, win) : 0,
         base: f ? snowNextHours(f.base, win) : 0,
+        past: f ? snowPastHours(f.summit, 24) : 0,
         days: f
           ? upcomingDays(f.summit, f.utcOffsetSeconds).map((d, i) => ({ label: dayLabel(d.time, f.utcOffsetSeconds, i), value: d.snowIn }))
           : [],
@@ -32,7 +33,7 @@ export default function ResortList() {
     return list.sort((a, b) => b.summit - a.summit || b.base - a.base || a.resort.name.localeCompare(b.resort.name));
   }, [forecasts, win]);
 
-  const barMax = Math.max(1, ...rows.flatMap((r) => r.days.map((d) => d.value)));
+  const barMax = Math.max(1, ...rows.flatMap((r) => [r.past, ...r.days.map((d) => d.value)]));
   const winLabel = WINDOWS.find((w) => w.hours === win)!.label;
 
   return (
@@ -84,14 +85,14 @@ export default function ResortList() {
           </View>
           {item.days.length ? (
             <View style={{ marginTop: 10 }}>
-              <SnowBars days={item.days} max={barMax} />
+              <SnowBars past={{ label: 'Last 24h', value: item.past }} days={item.days} max={barMax} />
             </View>
           ) : null}
         </Pressable>
       )}
       ListFooterComponent={
         <Text style={[styles.footer, { color: t.muted }]} onPress={() => Linking.openURL('https://open-meteo.com/')}>
-          Weather data by Open-Meteo.com · bars show daily snowfall at the summit for the next 7 days
+          Weather data by Open-Meteo.com · purple bar: snow in the last 24 hours · blue bars: daily forecast for the next 7 days, at the summit
         </Text>
       }
     />
