@@ -31,12 +31,15 @@ export default function ResortList() {
       };
     });
     // Freshest powder first: last night's snow, then the past 3 and 7 days, then the 7-day forecast.
+    // Compare at the 0.1″ shown on screen, so a trace that displays as 0″ counts as 0 and
+    // resorts that look tied fall through to the next measure.
+    const r = (v: number) => Math.round(v * 10);
     return list.sort(
       (a, b) =>
-        b.nightSnow - a.nightSnow ||
-        b.past3 - a.past3 ||
-        b.past7 - a.past7 ||
-        b.summit - a.summit ||
+        r(b.nightSnow) - r(a.nightSnow) ||
+        r(b.past3) - r(a.past3) ||
+        r(b.past7) - r(a.past7) ||
+        r(b.summit) - r(a.summit) ||
         a.resort.name.localeCompare(b.resort.name),
     );
   }, [forecasts]);
