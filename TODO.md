@@ -1,4 +1,4 @@
-# Snow Forecast: roadmap
+# Freshies: roadmap
 
 - [x] Phase 1: forecasts for six Colorado resorts (base and summit), sorted by most snow
 - [ ] Settings: switch units (cm, °C, km/h). All formatting lives in `src/lib/format.ts`

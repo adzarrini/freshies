@@ -16,7 +16,7 @@ export default function Layout() {
     <ThemeProvider value={navTheme}>
       <StatusBar style="auto" />
       <Stack screenOptions={{ contentStyle: { backgroundColor: t.bg }, headerTintColor: t.accent, headerTitleStyle: { color: t.text } }}>
-        <Stack.Screen name="index" options={{ title: 'Snow Forecast', headerLargeTitleEnabled: true }} />
+        <Stack.Screen name="index" options={{ title: 'Freshies', headerLargeTitleEnabled: true }} />
         <Stack.Screen name="resort/[id]" options={{ title: '' }} />
       </Stack>
     </ThemeProvider>

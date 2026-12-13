@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Snow Forecast",
+    "name": "Freshies",
     "slug": "snow-forecast",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -26,6 +26,6 @@
       "expo-router",
       "expo-status-bar"
     ],
-    "scheme": "snowforecast"
+    "scheme": "freshies"
   }
 }
