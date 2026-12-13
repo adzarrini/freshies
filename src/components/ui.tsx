@@ -10,21 +10,28 @@ export const WINDOWS: { hours: Window; label: string }[] = [
   { hours: 168, label: '7 days' },
 ];
 
-export function WindowPicker({ value, onChange }: { value: Window; onChange: (w: Window) => void }) {
+/** What the resort list ranks by: overnight snow, or a forecast window in hours. */
+export type Sort = 'overnight' | Window;
+export const SORTS: { key: Sort; label: string }[] = [
+  { key: 'overnight', label: 'Overnight' },
+  ...WINDOWS.map((w) => ({ key: w.hours, label: w.label })),
+];
+
+export function SortPicker({ value, onChange }: { value: Sort; onChange: (s: Sort) => void }) {
   const t = useTheme();
   return (
     <View style={[styles.segment, { backgroundColor: t.line }]}>
-      {WINDOWS.map((w) => {
-        const on = w.hours === value;
+      {SORTS.map((w) => {
+        const on = w.key === value;
         return (
           <Pressable
-            key={w.hours}
-            onPress={() => onChange(w.hours)}
+            key={w.key}
+            onPress={() => onChange(w.key)}
             style={[styles.segItem, on && { backgroundColor: t.card }]}
             accessibilityRole="button"
             accessibilityState={{ selected: on }}
           >
-            <Text style={[styles.segText, { color: on ? t.text : t.muted }]}>{w.label}</Text>
+            <Text style={[styles.segText, { color: on ? (w.key === 'overnight' ? t.past : t.text) : t.muted }]}>{w.label}</Text>
           </Pressable>
         );
       })}
@@ -67,7 +74,7 @@ function BarSlot({ bar, max, height, color, labelColor }: { bar: Bar; max: numbe
   );
 }
 
-/** Bar chart of daily snowfall with the amount and day under each bar. `past` (the last 24 hours)
+/** Bar chart of daily snowfall with the amount and day under each bar. `past` (overnight snow)
  * is drawn first, in its own color on a tinted background, split off from the forecast days.
  * `max` is shared across cards so bars compare between resorts. */
 export function SnowBars({ days, past, max, height = 28 }: { days: Bar[]; past?: Bar; max: number; height?: number }) {

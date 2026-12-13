@@ -8,3 +8,6 @@
 - [ ] Phase 6: snow alerts (local notifications, user-set threshold)
 - [ ] Phase 7: native build + home screen widget
 - [ ] Phase 8: Cloudflare Worker (forecast cache, scheduled checks, push alerts)
+
+## Ideas
+- [ ] Make the overnight window (4 PM–8 AM, switches to tonight at noon) adjustable in settings

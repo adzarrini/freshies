@@ -125,15 +125,41 @@ export function snowNextHours(f: ElevationForecast, hours: number, nowMs = Date.
   return total;
 }
 
-/** Total snowfall over the past `hours` hours up to `nowMs` (model estimate, not a measurement). */
-export function snowPastHours(f: ElevationForecast, hours: number, nowMs = Date.now()): number {
-  const now = nowMs / 1000;
-  const start = now - hours * 3600;
+/** Total snowfall in the hours ending after `startSec` and at or before `endSec` (unix seconds). */
+export function snowBetween(f: ElevationForecast, startSec: number, endSec: number): number {
   let total = 0;
   f.hourlyTime.forEach((t, i) => {
-    if (t > start && t <= now) total += f.hourlySnowIn[i];
+    if (t > startSec && t <= endSec) total += f.hourlySnowIn[i];
   });
   return total;
+}
+
+/** Overnight = lifts close (4 PM) to first chair (8 AM), resort local time. */
+export const OVERNIGHT_START_HOUR = 16;
+export const OVERNIGHT_END_HOUR = 8;
+/** Before this local hour "overnight" means last night; from it on, tonight. */
+const OVERNIGHT_SWITCH_HOUR = 12;
+
+export type Overnight = {
+  label: 'Last night' | 'Tonight';
+  /** Unix seconds. */
+  startSec: number;
+  endSec: number;
+};
+
+/** The night that decides where to ski: last night in the morning, tonight from noon on. */
+export function overnightWindow(utcOffsetSeconds: number, nowMs = Date.now()): Overnight {
+  const localNow = nowMs / 1000 + utcOffsetSeconds;
+  const localMidnight = Math.floor(localNow / 86400) * 86400;
+  const hour = (localNow - localMidnight) / 3600;
+  const tonight = hour >= OVERNIGHT_SWITCH_HOUR;
+  const endLocal = localMidnight + (tonight ? 24 : 0) * 3600 + OVERNIGHT_END_HOUR * 3600;
+  const startLocal = endLocal - (24 - OVERNIGHT_START_HOUR + OVERNIGHT_END_HOUR) * 3600;
+  return {
+    label: tonight ? 'Tonight' : 'Last night',
+    startSec: startLocal - utcOffsetSeconds,
+    endSec: endLocal - utcOffsetSeconds,
+  };
 }
 
 /** The forecast days from today on (the API returns today plus 7 more). */
