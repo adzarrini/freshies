@@ -1,6 +1,7 @@
-import { useColorScheme } from 'react-native';
+import { Text, useColorScheme, View } from 'react-native';
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
+import { FreshiesLogo } from '@/components/FreshiesLogo';
 import { useTheme } from '@/lib/theme';
 
 export default function Layout() {
@@ -16,7 +17,19 @@ export default function Layout() {
     <ThemeProvider value={navTheme}>
       <StatusBar style="auto" />
       <Stack screenOptions={{ contentStyle: { backgroundColor: t.bg }, headerTintColor: t.accent, headerTitleStyle: { color: t.text } }}>
-        <Stack.Screen name="index" options={{ title: 'Freshies', headerLargeTitleEnabled: true }} />
+        <Stack.Screen
+          name="index"
+          options={{
+            title: 'Freshies',
+            // Logo beside the name. A custom title replaces iOS's large title, so it's off here.
+            headerTitle: () => (
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <FreshiesLogo size={28} />
+                <Text style={{ color: t.text, fontSize: 18, fontWeight: '700' }}>Freshies</Text>
+              </View>
+            ),
+          }}
+        />
         <Stack.Screen name="resort/[id]" options={{ title: '' }} />
       </Stack>
     </ThemeProvider>
