@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, FlatList, Linking, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { RESORTS, type Resort } from '@/data/resorts';
 import { snowNextHours, upcomingDays, type ResortForecast } from '@/lib/forecast';
@@ -45,6 +45,9 @@ export default function ResortList() {
           <WindowPicker value={win} onChange={setWin} />
           <Text style={[styles.sub, { color: t.muted }]}>
             Most snow at the summit in the next {winLabel} · updated {ago(updatedAt)}
+            {Platform.OS === 'web' ? (
+              <Text style={{ color: t.accent }} onPress={refresh}>{loading ? ' · refreshing…' : ' · refresh'}</Text>
+            ) : null}
           </Text>
           {error ? (
             <Pressable onPress={refresh} style={[styles.error, { backgroundColor: t.warnSoft }]}>
@@ -94,7 +97,8 @@ export default function ResortList() {
 }
 
 const styles = StyleSheet.create({
-  list: { padding: 16, gap: 10 },
+  // maxWidth keeps the list readable on a laptop browser; no effect on a phone.
+  list: { padding: 16, gap: 10, width: '100%', maxWidth: 720, alignSelf: 'center' },
   header: { gap: 10, marginBottom: 4 },
   sub: { fontSize: 13 },
   error: { padding: 12, borderRadius: 10 },

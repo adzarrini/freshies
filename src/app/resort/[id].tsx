@@ -95,7 +95,7 @@ export default function ResortDetail() {
 }
 
 const styles = StyleSheet.create({
-  page: { padding: 16, gap: 14 },
+  page: { width: '100%', maxWidth: 720, alignSelf: 'center', padding: 16, gap: 14 },
   metaRow: { flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' },
   tiles: { flexDirection: 'row', gap: 10 },
   tile: { flex: 1, borderRadius: 14, padding: 12, alignItems: 'center' },
