@@ -1,4 +1,4 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, Text, View } from 'react-native';
 import type { Pass } from '@/data/resorts';
 import { snow } from '@/lib/format';
 import { useTheme } from '@/lib/theme';
@@ -9,35 +9,6 @@ export const WINDOWS: { hours: Window; label: string }[] = [
   { hours: 72, label: '3 days' },
   { hours: 168, label: '7 days' },
 ];
-
-/** What the resort list ranks by: snow that fell last night, or a forecast window in hours. */
-export type Sort = 'lastNight' | Window;
-export const SORTS: { key: Sort; label: string }[] = [
-  { key: 'lastNight', label: 'Last night' },
-  ...WINDOWS.map((w) => ({ key: w.hours, label: w.label })),
-];
-
-export function SortPicker({ value, onChange }: { value: Sort; onChange: (s: Sort) => void }) {
-  const t = useTheme();
-  return (
-    <View style={[styles.segment, { backgroundColor: t.line }]}>
-      {SORTS.map((w) => {
-        const on = w.key === value;
-        return (
-          <Pressable
-            key={w.key}
-            onPress={() => onChange(w.key)}
-            style={[styles.segItem, on && { backgroundColor: t.card }]}
-            accessibilityRole="button"
-            accessibilityState={{ selected: on }}
-          >
-            <Text style={[styles.segText, { color: on ? (w.key === 'lastNight' ? t.past : t.text) : t.muted }]}>{w.label}</Text>
-          </Pressable>
-        );
-      })}
-    </View>
-  );
-}
 
 export function PassPill({ pass }: { pass: Pass }) {
   const t = useTheme();
@@ -97,9 +68,6 @@ export function SnowBars({ days, past, max, height = 28 }: { days: Bar[]; past?:
 }
 
 const styles = StyleSheet.create({
-  segment: { flexDirection: 'row', borderRadius: 9, padding: 2 },
-  segItem: { flex: 1, paddingVertical: 6, borderRadius: 7, alignItems: 'center' },
-  segText: { fontSize: 13, fontWeight: '600' },
   pill: { borderWidth: 1, borderRadius: 99, paddingHorizontal: 7, paddingVertical: 1 },
   pillText: { fontSize: 11, fontWeight: '700' },
   bars: { flexDirection: 'row', gap: 3 },

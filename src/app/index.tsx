@@ -1,48 +1,47 @@
-import { useMemo, useState } from 'react';
+import { useMemo } from 'react';
 import { ActivityIndicator, FlatList, Linking, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
 import { RESORTS, type Resort } from '@/data/resorts';
-import { snowLastNight, snowNextHours, snowPastHours, upcomingDays, type ResortForecast } from '@/lib/forecast';
+import { snowLastNight, snowPastHours, upcomingDays, type ResortForecast } from '@/lib/forecast';
 import { ago, dayLabel, feet, snow } from '@/lib/format';
 import { refresh, useForecasts } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
-import { PassPill, SnowBars, SortPicker, SORTS, type Sort } from '@/components/ui';
+import { PassPill, SnowBars } from '@/components/ui';
 
 type Row = { resort: Resort; forecast?: ResortForecast; summit: number; base: number; days: { label: string; value: number }[]; nightSnow: number; past3: number; past7: number };
 
 export default function ResortList() {
   const t = useTheme();
   const { forecasts, loading, error, updatedAt } = useForecasts();
-  const [win, setWin] = useState<Sort>('lastNight');
-
   const rows: Row[] = useMemo(() => {
     const list = RESORTS.map((resort) => {
       const f = forecasts[resort.id];
-      const total = (e: 'summit' | 'base') =>
-        !f ? 0 : win === 'lastNight' ? snowLastNight(f[e], f.utcOffsetSeconds) : snowNextHours(f[e], win);
+      const days = f ? upcomingDays(f.summit, f.utcOffsetSeconds) : [];
+      const baseDays = f ? upcomingDays(f.base, f.utcOffsetSeconds) : [];
       return {
         resort,
         forecast: f,
-        summit: total('summit'),
-        base: total('base'),
+        // The big number is the sum of the 7 daily bars, so the card adds up.
+        summit: days.reduce((sum, d) => sum + d.snowIn, 0),
+        base: baseDays.reduce((sum, d) => sum + d.snowIn, 0),
         nightSnow: f ? snowLastNight(f.summit, f.utcOffsetSeconds) : 0,
         past3: f ? snowPastHours(f.summit, 72) : 0,
         past7: f ? snowPastHours(f.summit, 168) : 0,
-        days: f
-          ? upcomingDays(f.summit, f.utcOffsetSeconds).map((d, i) => ({ label: dayLabel(d.time, f.utcOffsetSeconds, i), value: d.snowIn }))
-          : [],
+        days: f ? days.map((d, i) => ({ label: dayLabel(d.time, f.utcOffsetSeconds, i), value: d.snowIn })) : [],
       };
     });
-    // Most snow first (summit total for the chosen sort: last night by default), then base total, then name.
-    // Ties (e.g. a dry night everywhere) fall back to the freshest recent snow.
+    // Freshest powder first: last night's snow, then the past 3 and 7 days, then the 7-day forecast.
     return list.sort(
       (a, b) =>
-        b.summit - a.summit || b.base - a.base || b.past3 - a.past3 || b.past7 - a.past7 || a.resort.name.localeCompare(b.resort.name),
+        b.nightSnow - a.nightSnow ||
+        b.past3 - a.past3 ||
+        b.past7 - a.past7 ||
+        b.summit - a.summit ||
+        a.resort.name.localeCompare(b.resort.name),
     );
-  }, [forecasts, win]);
+  }, [forecasts]);
 
   const barMax = Math.max(1, ...rows.flatMap((r) => [r.nightSnow, ...r.days.map((d) => d.value)]));
-  const sortText = win === 'lastNight' ? 'last night (4 PM–8 AM)' : `in the next ${SORTS.find((s) => s.key === win)!.label}`;
 
   return (
     <FlatList
@@ -53,9 +52,8 @@ export default function ResortList() {
       refreshControl={<RefreshControl refreshing={loading && !!updatedAt} onRefresh={refresh} />}
       ListHeaderComponent={
         <View style={styles.header}>
-          <SortPicker value={win} onChange={setWin} />
           <Text style={[styles.sub, { color: t.muted }]}>
-            Most snow at the summit {sortText} · updated {ago(updatedAt)}
+            Ranked by snow at the summit last night (4 PM–8 AM), then the past 3 days · updated {ago(updatedAt)}
             {Platform.OS === 'web' ? (
               <Text style={{ color: t.accent }} onPress={refresh}>{loading ? ' · refreshing…' : ' · refresh'}</Text>
             ) : null}
@@ -92,8 +90,8 @@ export default function ResortList() {
             </View>
             {item.forecast ? (
               <View style={styles.totals}>
-                <Text style={[styles.big, { color: item.summit >= 0.05 ? (win === 'lastNight' ? t.past : t.snow) : t.muted }]}>{snow(item.summit)}</Text>
-                <Text style={[styles.small, { color: t.muted }]}>base {snow(item.base)}</Text>
+                <Text style={[styles.big, { color: item.summit >= 0.05 ? t.snow : t.muted }]}>{snow(item.summit)}</Text>
+                <Text style={[styles.small, { color: t.muted }]}>next 7 days · base {snow(item.base)}</Text>
               </View>
             ) : null}
           </View>
