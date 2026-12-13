@@ -6,7 +6,7 @@ import { snowLastNight, snowPastHours, upcomingDays, type ResortForecast } from 
 import { ago, dayLabel, feet, snow } from '@/lib/format';
 import { refresh, useForecasts } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
-import { PassPill, SnowBars } from '@/components/ui';
+import { PassPill, ResortBadge, SnowBars } from '@/components/ui';
 
 type Row = { resort: Resort; forecast?: ResortForecast; summit: number; base: number; days: { label: string; value: number }[]; nightSnow: number; past3: number; past7: number };
 
@@ -75,9 +75,10 @@ export default function ResortList() {
           style={({ pressed }) => [styles.card, { backgroundColor: t.card, opacity: pressed ? 0.7 : 1 }]}
         >
           <View style={styles.cardTop}>
+            <Text style={[styles.rank, { color: t.muted }]}>{index + 1}</Text>
+            <ResortBadge resort={item.resort} />
             <View style={{ flex: 1 }}>
               <View style={styles.nameRow}>
-                <Text style={[styles.rank, { color: t.muted }]}>{index + 1}</Text>
                 <Text style={[styles.name, { color: t.text }]} numberOfLines={1}>{item.resort.name}</Text>
                 {item.resort.pass.map((p) => <PassPill key={p} pass={p} />)}
               </View>
@@ -123,9 +124,9 @@ const styles = StyleSheet.create({
   card: { borderRadius: 14, padding: 14 },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
   nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  rank: { fontSize: 13, fontWeight: '700', width: 16 },
+  rank: { fontSize: 13, fontWeight: '700', width: 14, marginRight: -4 },
   name: { fontSize: 17, fontWeight: '700', flexShrink: 1 },
-  meta: { fontSize: 12.5, marginTop: 2, marginLeft: 22 },
+  meta: { fontSize: 12.5, marginTop: 2 },
   pastNum: { fontWeight: '700', fontVariant: ['tabular-nums'] },
   totals: { alignItems: 'flex-end' },
   big: { fontSize: 26, fontWeight: '800', fontVariant: ['tabular-nums'] },

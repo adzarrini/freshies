@@ -5,7 +5,7 @@ import { snowLastNight, snowNextHours, snowPastHours, upcomingDays } from '@/lib
 import { dayLabel, feet, snow, temp, weatherIcon, wind } from '@/lib/format';
 import { useForecasts } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
-import { PassPill, WINDOWS } from '@/components/ui';
+import { PassPill, ResortBadge, WINDOWS } from '@/components/ui';
 
 const RAIN_IN = 0.02; // daily rain at the base above this gets a warning
 
@@ -28,6 +28,7 @@ export default function ResortDetail() {
     <ScrollView contentInsetAdjustmentBehavior="automatic" contentContainerStyle={styles.page}>
       <Stack.Screen options={{ title: resort.name }} />
       <View style={styles.metaRow}>
+        <ResortBadge resort={resort} size={52} />
         {resort.pass.map((p) => <PassPill key={p} pass={p} />)}
         <Text style={{ color: t.muted, fontSize: 13 }}>
           {resort.region} · base {feet(resort.baseFt)} · summit {feet(resort.summitFt)}

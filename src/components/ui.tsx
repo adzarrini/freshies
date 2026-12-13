@@ -1,5 +1,6 @@
-import { StyleSheet, Text, View } from 'react-native';
-import type { Pass } from '@/data/resorts';
+import { useState } from 'react';
+import { Image, StyleSheet, Text, View } from 'react-native';
+import type { Pass, Resort } from '@/data/resorts';
 import { snow } from '@/lib/format';
 import { useTheme } from '@/lib/theme';
 
@@ -9,6 +10,33 @@ export const WINDOWS: { hours: Window; label: string }[] = [
   { hours: 72, label: '3 days' },
   { hours: 168, label: '7 days' },
 ];
+
+/** The resort's logo in a white circle, loaded from its website icon (via Google's favicon service).
+ * Falls back to the resort's initials if there's no usable logo or it fails to load (e.g. offline). */
+export function ResortBadge({ resort, size = 44 }: { resort: Resort; size?: number }) {
+  const t = useTheme();
+  const [failed, setFailed] = useState(false);
+  const circle = { width: size, height: size, borderRadius: size / 2 };
+  if (resort.logo === false || failed) {
+    const initials = resort.name.split(' ').slice(0, 2).map((w) => w[0]).join('');
+    return (
+      <View style={[styles.badge, circle, { backgroundColor: resort.color }]}>
+        <Text style={{ color: '#fff', fontWeight: '800', fontSize: size * 0.36 }}>{initials}</Text>
+      </View>
+    );
+  }
+  return (
+    <View style={[styles.badge, circle, { backgroundColor: '#fff', borderColor: t.line, borderWidth: StyleSheet.hairlineWidth }]}>
+      <Image
+        source={{ uri: `https://www.google.com/s2/favicons?domain=${resort.site}&sz=128` }}
+        style={{ width: size * 0.68, height: size * 0.68 }}
+        resizeMode="contain"
+        onError={() => setFailed(true)}
+        accessibilityLabel={`${resort.name} logo`}
+      />
+    </View>
+  );
+}
 
 export function PassPill({ pass }: { pass: Pass }) {
   const t = useTheme();
@@ -68,6 +96,7 @@ export function SnowBars({ days, past, max, height = 28 }: { days: Bar[]; past?:
 }
 
 const styles = StyleSheet.create({
+  badge: { alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
   pill: { borderWidth: 1, borderRadius: 99, paddingHorizontal: 7, paddingVertical: 1 },
   pillText: { fontSize: 11, fontWeight: '700' },
   bars: { flexDirection: 'row', gap: 3 },
