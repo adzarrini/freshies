@@ -1,0 +1,111 @@
+import { useMemo, useState } from 'react';
+import { ActivityIndicator, FlatList, Linking, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { router } from 'expo-router';
+import { RESORTS, type Resort } from '@/data/resorts';
+import { snowNextHours, upcomingDays, type ResortForecast } from '@/lib/forecast';
+import { ago, feet, snow } from '@/lib/format';
+import { refresh, useForecasts } from '@/lib/store';
+import { useTheme } from '@/lib/theme';
+import { PassPill, SnowBars, WindowPicker, WINDOWS, type Window } from '@/components/ui';
+
+type Row = { resort: Resort; forecast?: ResortForecast; summit: number; base: number; days: number[] };
+
+export default function ResortList() {
+  const t = useTheme();
+  const { forecasts, loading, error, updatedAt } = useForecasts();
+  const [win, setWin] = useState<Window>(72);
+
+  const rows: Row[] = useMemo(() => {
+    const list = RESORTS.map((resort) => {
+      const f = forecasts[resort.id];
+      return {
+        resort,
+        forecast: f,
+        summit: f ? snowNextHours(f.summit, win) : 0,
+        base: f ? snowNextHours(f.base, win) : 0,
+        days: f ? upcomingDays(f.summit, f.utcOffsetSeconds).map((d) => d.snowIn) : [],
+      };
+    });
+    // Most snow first (summit total for the chosen window), then base total, then name.
+    return list.sort((a, b) => b.summit - a.summit || b.base - a.base || a.resort.name.localeCompare(b.resort.name));
+  }, [forecasts, win]);
+
+  const barMax = Math.max(1, ...rows.flatMap((r) => r.days));
+  const winLabel = WINDOWS.find((w) => w.hours === win)!.label;
+
+  return (
+    <FlatList
+      contentInsetAdjustmentBehavior="automatic"
+      data={rows}
+      keyExtractor={(r) => r.resort.id}
+      contentContainerStyle={styles.list}
+      refreshControl={<RefreshControl refreshing={loading && !!updatedAt} onRefresh={refresh} />}
+      ListHeaderComponent={
+        <View style={styles.header}>
+          <WindowPicker value={win} onChange={setWin} />
+          <Text style={[styles.sub, { color: t.muted }]}>
+            Most snow at the summit in the next {winLabel} · updated {ago(updatedAt)}
+          </Text>
+          {error ? (
+            <Pressable onPress={refresh} style={[styles.error, { backgroundColor: t.warnSoft }]}>
+              <Text style={{ color: t.warn }}>Couldn't load the forecast: {error}. Tap to retry.</Text>
+            </Pressable>
+          ) : null}
+          {loading && !updatedAt ? <ActivityIndicator style={{ marginTop: 24 }} /> : null}
+        </View>
+      }
+      renderItem={({ item, index }) => (
+        <Pressable
+          onPress={() => router.push(`/resort/${item.resort.id}`)}
+          style={({ pressed }) => [styles.card, { backgroundColor: t.card, opacity: pressed ? 0.7 : 1 }]}
+        >
+          <View style={styles.cardTop}>
+            <View style={{ flex: 1 }}>
+              <View style={styles.nameRow}>
+                <Text style={[styles.rank, { color: t.muted }]}>{index + 1}</Text>
+                <Text style={[styles.name, { color: t.text }]} numberOfLines={1}>{item.resort.name}</Text>
+                {item.resort.pass.map((p) => <PassPill key={p} pass={p} />)}
+              </View>
+              <Text style={[styles.meta, { color: t.muted }]}>
+                {feet(item.resort.baseFt)} – {feet(item.resort.summitFt)}
+              </Text>
+            </View>
+            {item.forecast ? (
+              <View style={styles.totals}>
+                <Text style={[styles.big, { color: item.summit >= 0.05 ? t.snow : t.muted }]}>{snow(item.summit)}</Text>
+                <Text style={[styles.small, { color: t.muted }]}>base {snow(item.base)}</Text>
+              </View>
+            ) : null}
+          </View>
+          {item.days.length ? (
+            <View style={{ marginTop: 10 }}>
+              <SnowBars values={item.days} max={barMax} />
+            </View>
+          ) : null}
+        </Pressable>
+      )}
+      ListFooterComponent={
+        <Text style={[styles.footer, { color: t.muted }]} onPress={() => Linking.openURL('https://open-meteo.com/')}>
+          Weather data by Open-Meteo.com · bars show the next 7 days at the summit
+        </Text>
+      }
+    />
+  );
+}
+
+const styles = StyleSheet.create({
+  list: { padding: 16, gap: 10 },
+  header: { gap: 10, marginBottom: 4 },
+  sub: { fontSize: 13 },
+  error: { padding: 12, borderRadius: 10 },
+  card: { borderRadius: 14, padding: 14 },
+  cardTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
+  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  rank: { fontSize: 13, fontWeight: '700', width: 16 },
+  name: { fontSize: 17, fontWeight: '700', flexShrink: 1 },
+  meta: { fontSize: 12.5, marginTop: 2, marginLeft: 22 },
+  totals: { alignItems: 'flex-end' },
+  big: { fontSize: 26, fontWeight: '800', fontVariant: ['tabular-nums'] },
+  small: { fontSize: 12.5, fontVariant: ['tabular-nums'] },
+  footer: { fontSize: 12, textAlign: 'center', marginTop: 12, marginBottom: 24 },
+});
