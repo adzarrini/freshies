@@ -11,12 +11,16 @@ export const WINDOWS: { hours: Window; label: string }[] = [
   { hours: 168, label: '7 days' },
 ];
 
-/** The resort's logo in a white circle, loaded from its website icon (via Google's favicon service).
+/** The resort's logo in a circle: a bundled image if the resort has one, otherwise its website icon
+ * (via Google's favicon service) on white.
  * Falls back to the resort's initials if there's no usable logo or it fails to load (e.g. offline). */
 export function ResortBadge({ resort, size = 44 }: { resort: Resort; size?: number }) {
   const t = useTheme();
   const [failed, setFailed] = useState(false);
   const circle = { width: size, height: size, borderRadius: size / 2 };
+  if (resort.logoImage) {
+    return <Image source={resort.logoImage} style={circle} accessibilityLabel={`${resort.name} logo`} />;
+  }
   if (resort.logo === false || failed) {
     const initials = resort.name.split(' ').slice(0, 2).map((w) => w[0]).join('');
     return (
