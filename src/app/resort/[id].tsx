@@ -2,7 +2,8 @@ import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { Stack, useLocalSearchParams } from 'expo-router';
 import { resortById } from '@/data/resorts';
 import { snowLastNight, snowNextHours, snowPastHours, upcomingDays } from '@/lib/forecast';
-import { dayLabel, feet, snow, temp, weatherIcon, wind } from '@/lib/format';
+import { dayLabel, feet, snow, temp, wind } from '@/lib/format';
+import { sky, WeatherIcon } from '@/components/WeatherIcon';
 import { useForecasts } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 import { PassPill, ResortBadge, WINDOWS } from '@/components/ui';
@@ -76,7 +77,10 @@ export default function ResortDetail() {
                 <View key={d.time} style={[styles.row, { borderBottomColor: t.line }]}>
                   <View style={styles.cDay}>
                     <Text style={[styles.day, { color: t.text }]}>{dayLabel(d.time, f.utcOffsetSeconds, i)}</Text>
-                    <Text style={styles.icon}>{weatherIcon(d.weatherCode)}</Text>
+                    <View style={styles.sky}>
+                      <WeatherIcon code={d.weatherCode} t={t} />
+                      <Text style={[styles.skyLabel, { color: t.muted }]}>{sky(d.weatherCode).label}</Text>
+                    </View>
                   </View>
                   <View style={styles.cSnow}>
                     <View style={[styles.barTrack, { backgroundColor: t.snowSoft }]}>
@@ -119,12 +123,13 @@ const styles = StyleSheet.create({
   table: { borderRadius: 14, paddingHorizontal: 12 },
   row: { flexDirection: 'row', alignItems: 'center', paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, gap: 8 },
   th: { fontSize: 11.5, fontWeight: '600' },
-  cDay: { width: 58 },
+  cDay: { width: 64 },
+  sky: { alignItems: 'flex-start', marginTop: 3, gap: 1 },
+  skyLabel: { fontSize: 10.5 },
   cSnow: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 6 },
   cBase: { width: 44, alignItems: 'flex-end' },
   cTemp: { width: 82, alignItems: 'flex-end' },
   day: { fontSize: 14, fontWeight: '600' },
-  icon: { fontSize: 15, marginTop: 1 },
   barTrack: { flex: 1, height: 8, borderRadius: 4, overflow: 'hidden' },
   bar: { height: 8, borderRadius: 4 },
   snowVal: { width: 38, textAlign: 'right', fontSize: 14, fontWeight: '700', fontVariant: ['tabular-nums'] },
