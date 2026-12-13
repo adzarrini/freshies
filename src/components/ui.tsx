@@ -62,7 +62,7 @@ export function SnowBars({ days, max, height = 28 }: { days: { label: string; va
               />
             </View>
             <Text style={[styles.barValue, { color: has ? t.text : t.muted }]} numberOfLines={1}>
-              {has ? snow(d.value) : '–'}
+              {has ? snow(d.value) : '0″'}
             </Text>
             <Text style={[styles.barDay, { color: t.muted }]} numberOfLines={1}>{d.label}</Text>
           </View>
