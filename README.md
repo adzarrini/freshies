@@ -4,11 +4,27 @@ Which Colorado resort got the most snow, and which is about to?
 
 **Live:** https://adzarrini.github.io/freshies/
 
-- Ranks Winter Park, Arapahoe Basin, Keystone, Breckenridge, Vail and Copper Mountain by snow at the summit last night (4 PM–8 AM), then the past 3 and 7 days.
-- Each resort shows last night's snow (purple) and a 7-day snowfall forecast by day (blue), with base and summit totals.
-- Tap a resort for the past and forecast totals and a day-by-day table with weather, temperatures and wind.
+- Two ranked lists: I-70 and Winter Park (Winter Park, Arapahoe Basin, Keystone, Breckenridge, Vail, Copper), and Steamboat, Crested Butte and Aspen's four mountains. Each ranks by snow last night (4 PM–8 AM), then the past 3 and 7 days.
+- Each resort shows last night's snow (purple) and a 7-day snowfall forecast by day (blue).
+- Tap a resort for every source's numbers, how much each counts, any source that failed, and a day-by-day forecast.
 
-Built with Expo (React Native), so the same code runs on iPhone, Android and the web. Weather data by [Open-Meteo](https://open-meteo.com) (CC BY 4.0). Snow amounts are model estimates, not measured resort reports.
+### Where the snow that already fell comes from
+
+A weighted mean of every reading available for the resort (`src/lib/past.ts`):
+
+| Source | Weight | Read by |
+|---|---|---|
+| Ski patrol new-snow boards (via the Colorado Avalanche Information Center) | 100% | collector |
+| The resort's morning snow report | 80%, 60% on weekends | collector |
+| Ski patrol snow-height sensors | 60% | collector |
+| USDA SNOTEL stations | 60%, less with distance | app, live |
+| NOAA National Snowfall Analysis | 30% | collector |
+
+Each weight also drops the further a reading's data falls behind (1/24 per hour, to 25%), and a reading far from the rest is set aside as a likely fault. The weather model is used only when nothing measured is available.
+
+The collector (`collector/collect.py`) runs hourly on GitHub Actions and publishes `snow.json` on the `data` branch; it also records any source it could not use, which the app flags.
+
+Built with Expo (React Native), so the same code runs on iPhone, Android and the web. Forecasts by [Open-Meteo](https://open-meteo.com) (CC BY 4.0); SNOTEL by USDA NRCS; snowfall analysis by NOAA NOHRSC; station data via the Colorado Avalanche Information Center.
 
 ## Run it
 

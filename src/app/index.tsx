@@ -1,32 +1,37 @@
 import { useMemo } from 'react';
-import { ActivityIndicator, FlatList, Linking, Platform, Pressable, RefreshControl, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Linking, Platform, Pressable, RefreshControl, SectionList, StyleSheet, Text, View } from 'react-native';
 import { router } from 'expo-router';
-import { RESORTS, type Resort } from '@/data/resorts';
-import { snowLastNight, snowPastHours, upcomingDays, type ResortForecast } from '@/lib/forecast';
+import { GROUPS, RESORTS, type Resort } from '@/data/resorts';
+import { upcomingDays, type ResortForecast } from '@/lib/forecast';
+import { pastSnow, problemsFor } from '@/lib/past';
 import { ago, dayLabel, feet, snow } from '@/lib/format';
 import { refresh, useForecasts } from '@/lib/store';
 import { useTheme } from '@/lib/theme';
 import { PassPill, ResortBadge, SnowBars } from '@/components/ui';
 
-type Row = { resort: Resort; forecast?: ResortForecast; summit: number; base: number; days: { label: string; value: number }[]; nightSnow: number; past3: number; past7: number };
+type Row = { resort: Resort; forecast?: ResortForecast; summit: number; base: number; days: { label: string; value: number }[]; nightSnow: number; past3: number; past7: number; modelOnly: boolean; sources: number; problems: number };
 
 export default function ResortList() {
   const t = useTheme();
-  const { forecasts, loading, error, updatedAt } = useForecasts();
-  const rows: Row[] = useMemo(() => {
+  const { forecasts, stations, collected, collectedError, loading, error, updatedAt } = useForecasts();
+  const sections = useMemo(() => {
     const list = RESORTS.map((resort) => {
       const f = forecasts[resort.id];
       const days = f ? upcomingDays(f.summit, f.utcOffsetSeconds) : [];
       const baseDays = f ? upcomingDays(f.base, f.utcOffsetSeconds) : [];
+      const past = pastSnow(resort, f, stations, collected);
       return {
         resort,
         forecast: f,
         // The big number is the sum of the 7 daily bars, so the card adds up.
         summit: days.reduce((sum, d) => sum + d.snowIn, 0),
         base: baseDays.reduce((sum, d) => sum + d.snowIn, 0),
-        nightSnow: f ? snowLastNight(f.summit, f.utcOffsetSeconds) : 0,
-        past3: f ? snowPastHours(f.summit, 72) : 0,
-        past7: f ? snowPastHours(f.summit, 168) : 0,
+        nightSnow: past.lastNight,
+        past3: past.past3,
+        past7: past.past7,
+        modelOnly: past.modelOnly,
+        sources: past.sources,
+        problems: problemsFor(resort, stations, collected, collectedError).length,
         days: f ? days.map((d, i) => ({ label: dayLabel(d.time, f.utcOffsetSeconds, i), value: d.snowIn })) : [],
       };
     });
@@ -34,7 +39,7 @@ export default function ResortList() {
     // Compare at the 0.1″ shown on screen, so a trace that displays as 0″ counts as 0 and
     // resorts that look tied fall through to the next measure.
     const r = (v: number) => Math.round(v * 10);
-    return list.sort(
+    list.sort(
       (a, b) =>
         r(b.nightSnow) - r(a.nightSnow) ||
         r(b.past3) - r(a.past3) ||
@@ -42,21 +47,28 @@ export default function ResortList() {
         r(b.summit) - r(a.summit) ||
         a.resort.name.localeCompare(b.resort.name),
     );
-  }, [forecasts]);
+    // Each group is its own ranked list, in the same order of measures.
+    return GROUPS.map((g) => ({ ...g, data: list.filter((row) => row.resort.group === g.id) as Row[] })).filter((g) => g.data.length);
+  }, [forecasts, stations, collected, collectedError]);
 
-  const barMax = Math.max(1, ...rows.flatMap((r) => [r.nightSnow, ...r.days.map((d) => d.value)]));
+  // One scale for every card in both lists, so bars compare across them.
+  const barMax = Math.max(1, ...sections.flatMap((s) => s.data.flatMap((r) => [r.nightSnow, ...r.days.map((d) => d.value)])));
 
   return (
-    <FlatList
+    <SectionList
       contentInsetAdjustmentBehavior="automatic"
-      data={rows}
+      sections={sections}
+      stickySectionHeadersEnabled={false}
+      renderSectionHeader={({ section }) => (
+        <Text style={[styles.section, { color: t.muted }]}>{section.title}</Text>
+      )}
       keyExtractor={(r) => r.resort.id}
       contentContainerStyle={styles.list}
       refreshControl={<RefreshControl refreshing={loading && !!updatedAt} onRefresh={refresh} />}
       ListHeaderComponent={
         <View style={styles.header}>
           <Text style={[styles.sub, { color: t.muted }]}>
-            Ranked by snow at the summit last night (4 PM–8 AM), then the past 3 days · updated {ago(updatedAt)}
+            Ranked by snow last night (4 PM–8 AM), then the past 3 days · updated {ago(updatedAt)}
             {Platform.OS === 'web' ? (
               <Text style={{ color: t.accent }} onPress={refresh}>{loading ? ' · refreshing…' : ' · refresh'}</Text>
             ) : null}
@@ -87,8 +99,9 @@ export default function ResortList() {
               </Text>
               {item.forecast ? (
                 <Text style={[styles.meta, { color: t.past }]}>
-                  Fell in past 3 days <Text style={styles.pastNum}>{snow(item.past3)}</Text> · 7 days{' '}
+                  {item.modelOnly ? 'Est.' : 'Fell in'} past 3 days <Text style={styles.pastNum}>{snow(item.past3)}</Text> · 7 days{' '}
                   <Text style={styles.pastNum}>{snow(item.past7)}</Text>
+                  {item.problems ? <Text style={{ color: t.warn }}> · ⚠ {item.problems} source{item.problems === 1 ? '' : 's'}</Text> : null}
                 </Text>
               ) : null}
             </View>
@@ -108,7 +121,7 @@ export default function ResortList() {
       )}
       ListFooterComponent={
         <Text style={[styles.footer, { color: t.muted }]} onPress={() => Linking.openURL('https://open-meteo.com/')}>
-          Weather data by Open-Meteo.com · purple: snow that already fell (last night is 4 PM–8 AM) · blue: daily forecast for the next 7 days · all at the summit
+          Purple: snow that already fell (last night is 4 PM–8 AM), a weighted average of each resort's snow report, ski patrol's stations, USDA SNOTEL stations and NOAA's snowfall analysis, weighted by reliability (see a resort's page) · blue: forecast for the next 7 days at the summit, from Open-Meteo.com
         </Text>
       }
     />
@@ -119,6 +132,7 @@ const styles = StyleSheet.create({
   // maxWidth keeps the list readable on a laptop browser; no effect on a phone.
   list: { padding: 16, gap: 10, width: '100%', maxWidth: 720, alignSelf: 'center' },
   header: { gap: 10, marginBottom: 4 },
+  section: { fontSize: 13, fontWeight: '700', textTransform: 'uppercase', letterSpacing: 0.6, marginTop: 10, marginBottom: 2 },
   sub: { fontSize: 13 },
   error: { padding: 12, borderRadius: 10 },
   card: { borderRadius: 14, padding: 14 },

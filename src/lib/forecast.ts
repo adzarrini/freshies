@@ -147,7 +147,7 @@ export function snowLastNight(f: ElevationForecast, utcOffsetSeconds: number, no
   return snowBetween(f, start, end);
 }
 
-/** Snow that fell over the past `hours` hours (model estimate, not a measurement). */
+/** Snow that fell over the past `hours` hours (model estimate, not a measurement; see past.ts). */
 export function snowPastHours(f: ElevationForecast, hours: number, nowMs = Date.now()): number {
   const now = nowMs / 1000;
   return snowBetween(f, now - hours * 3600, now);

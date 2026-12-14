@@ -22,7 +22,7 @@ export function ResortBadge({ resort, size = 44 }: { resort: Resort; size?: numb
     return <Image source={resort.logoImage} style={circle} accessibilityLabel={`${resort.name} logo`} />;
   }
   if (resort.logo === false || failed) {
-    const initials = resort.name.split(' ').slice(0, 2).map((w) => w[0]).join('');
+    const initials = resort.initials ?? resort.name.split(' ').slice(0, 2).map((w) => w[0]).join('');
     return (
       <View style={[styles.badge, circle, { backgroundColor: resort.color }]}>
         <Text style={{ color: '#fff', fontWeight: '800', fontSize: size * 0.36 }}>{initials}</Text>

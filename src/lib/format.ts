@@ -26,3 +26,12 @@ export function ago(ms: number | null, now = Date.now()): string {
   return `${h} hr${h === 1 ? '' : 's'} ago`;
 }
 
+
+/** A unix time as the resort's local clock time, e.g. "5 PM" or "Tue 7 AM" when not today. */
+export function clock(unix: number, utcOffsetSeconds: number, nowMs = Date.now()): string {
+  const local = new Date((unix + utcOffsetSeconds) * 1000);
+  const today = new Date(nowMs + utcOffsetSeconds * 1000);
+  const h = local.getUTCHours();
+  const time = `${h % 12 || 12} ${h < 12 ? 'AM' : 'PM'}`;
+  return local.getUTCDate() === today.getUTCDate() ? time : `${DAYS[local.getUTCDay()]} ${time}`;
+}
