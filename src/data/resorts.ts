@@ -49,10 +49,10 @@ export const RESORTS: Resort[] = [
   { id: 'crested-butte', name: 'Crested Butte', region: 'Colorado', pass: ['Epic'], lat: 38.8991, lon: -106.9658, baseFt: 9375, summitFt: 12162, site: 'skicb.com', color: '#B22234', snotel: ['380:CO:SNTL'], group: 'further' },
   // The four Aspen Snowmass mountains share one website icon, so they get initials instead.
   // No SNOTEL station is within 11 miles of them; ski patrol's stations cover them (collector).
-  { id: 'aspen-mountain', name: 'Aspen Mountain', region: 'Colorado', pass: ['Ikon'], lat: 39.1861, lon: -106.8186, baseFt: 7945, summitFt: 11212, site: 'aspensnowmass.com', logo: false, color: '#1D1D1F', initials: 'AM', snotel: [], group: 'further' },
-  { id: 'aspen-highlands', name: 'Aspen Highlands', region: 'Colorado', pass: ['Ikon'], lat: 39.182, lon: -106.8556, baseFt: 8040, summitFt: 12392, site: 'aspensnowmass.com', logo: false, color: '#2E6B4F', initials: 'AH', snotel: [], group: 'further' },
-  { id: 'snowmass', name: 'Snowmass', region: 'Colorado', pass: ['Ikon'], lat: 39.2084, lon: -106.949, baseFt: 8104, summitFt: 12510, site: 'aspensnowmass.com', logo: false, color: '#3A5BA0', initials: 'SM', snotel: [], group: 'further' },
-  { id: 'buttermilk', name: 'Buttermilk', region: 'Colorado', pass: ['Ikon'], lat: 39.2058, lon: -106.8608, baseFt: 7870, summitFt: 9900, site: 'aspensnowmass.com', logo: false, color: '#C98A1B', initials: 'BM', snotel: [], group: 'further' },
+  { id: 'aspen-mountain', name: 'Aspen Mountain', region: 'Colorado', pass: ['Ikon'], lat: 39.1861, lon: -106.8186, baseFt: 7945, summitFt: 11212, site: 'aspensnowmass.com', logoImage: require('../../assets/logos/aspen.png'), color: '#1D1D1F', initials: 'AM', snotel: [], group: 'further' },
+  { id: 'aspen-highlands', name: 'Aspen Highlands', region: 'Colorado', pass: ['Ikon'], lat: 39.182, lon: -106.8556, baseFt: 8040, summitFt: 12392, site: 'aspensnowmass.com', logoImage: require('../../assets/logos/aspen.png'), color: '#2E6B4F', initials: 'AH', snotel: [], group: 'further' },
+  { id: 'snowmass', name: 'Snowmass', region: 'Colorado', pass: ['Ikon'], lat: 39.2084, lon: -106.949, baseFt: 8104, summitFt: 12510, site: 'aspensnowmass.com', logoImage: require('../../assets/logos/aspen.png'), color: '#3A5BA0', initials: 'SM', snotel: [], group: 'further' },
+  { id: 'buttermilk', name: 'Buttermilk', region: 'Colorado', pass: ['Ikon'], lat: 39.2058, lon: -106.8608, baseFt: 7870, summitFt: 9900, site: 'aspensnowmass.com', logoImage: require('../../assets/logos/aspen.png'), color: '#C98A1B', initials: 'BM', snotel: [], group: 'further' },
 ];
 
 export const resortById = (id: string) => RESORTS.find((r) => r.id === id);
