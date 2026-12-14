@@ -1,6 +1,7 @@
 # Hourly: gather snowfall from resort reports, ski patrol stations and NOAA
 # (collector/collect.py) and publish it as snow.json on the `data` branch,
-# which the app reads from raw.githubusercontent.com.
+# which the app reads from raw.githubusercontent.com, plus widget.json, the
+# summary the iPhone widget reads (scripts/widget-summary.ts).
 name: Collect snowfall
 
 on:
@@ -27,12 +28,20 @@ jobs:
           python-version: "3.12"
       - run: pip install -r collector/requirements.txt
       - run: python collector/collect.py "$RUNNER_TEMP/snow.json"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Summarize for the iPhone widget
+        # Uses the app's own code (src/lib), bundled with esbuild; no npm install needed.
+        run: |
+          npx -y esbuild@0.25 scripts/widget-summary.ts --bundle --platform=node --loader:.png=empty --log-level=warning --outfile="$RUNNER_TEMP/summary.cjs"
+          node "$RUNNER_TEMP/summary.cjs" "$RUNNER_TEMP/snow.json" "$RUNNER_TEMP/widget.json" > /dev/null
       - name: Publish to the data branch
         run: |
           cd "$RUNNER_TEMP"
-          mkdir out && mv snow.json out/ && cd out
+          mkdir out && mv snow.json widget.json out/ && cd out
           git init -q -b data
-          git add snow.json
+          git add snow.json widget.json
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
             commit -q -m "Snow data $(date -u +%Y-%m-%dT%H:%MZ)"
           # One commit, replaced every run, so the branch never grows.

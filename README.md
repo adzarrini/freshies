@@ -26,6 +26,10 @@ The collector (`collector/collect.py`) runs hourly on GitHub Actions and publish
 
 Built with Expo (React Native), so the same code runs on iPhone, Android and the web. Forecasts by [Open-Meteo](https://open-meteo.com) (CC BY 4.0); SNOTEL by USDA NRCS; snowfall analysis by NOAA NOHRSC; station data via the Colorado Avalanche Information Center.
 
+### iPhone widget
+
+`targets/widget` is a SwiftUI widget (home screen, wide; lock screen, under the clock and above it) for the I-70 & Winter Park resorts: mornings (5 AM–2 PM) the most snow last night, otherwise the most forecast snow for the next ski day. It fetches `widget.json`, which the hourly workflow builds with the app's own code (`scripts/widget-summary.ts`), so it stays current without the app being opened.
+
 ## Run it
 
 ```
@@ -33,6 +37,7 @@ npm install
 npm run web          # in the browser at http://localhost:8081
 npx expo start       # on a phone with Expo Go (scan the QR code)
 npm run deploy:web   # publish the web build to GitHub Pages
+npx expo prebuild -p ios --clean   # generate the Xcode project, widget included; then build to a phone from Xcode
 ```
 
 Roadmap: [TODO.md](TODO.md). Resort logos belong to their resorts.
