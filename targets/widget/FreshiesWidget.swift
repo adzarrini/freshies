@@ -112,11 +112,17 @@ struct Provider: TimelineProvider {
   static let sample = Summary(
     generated: Date().timeIntervalSince1970,
     overnight: DayPicks(date: dateKey(Date()), top: [
-      Pick(id: "steamboat", name: "Steamboat", inches: 6),
+      Pick(id: "winter-park", name: "Winter Park", inches: 6),
       Pick(id: "vail", name: "Vail", inches: 4.5),
       Pick(id: "arapahoe-basin", name: "Arapahoe Basin", inches: 3),
     ]),
-    forecast: []
+    forecast: [0, 1].map { offset in
+      DayPicks(date: dateKey(denver.date(byAdding: .day, value: offset, to: Date())!), top: [
+        Pick(id: "breckenridge", name: "Breckenridge", inches: 8),
+        Pick(id: "keystone", name: "Keystone", inches: 7.5),
+        Pick(id: "copper", name: "Copper Mountain", inches: 5),
+      ])
+    }
   )
 
   func placeholder(in context: Context) -> Entry {
@@ -189,21 +195,40 @@ struct FreshiesWidgetView: View {
     }
   }
 
-  /// Lock screen, under the clock: what the number is about, then the top resort and its snow.
-  /// The system draws lock screen widgets in one tint, so this relies on weight, not color.
+  /// When the data is more than 3 hours old (the hourly update stalled), the time it's from, e.g. "7 PM".
+  func staleTime() -> String? {
+    guard let generated = entry.summary?.generated else { return nil }
+    let from = Date(timeIntervalSince1970: generated)
+    guard entry.date.timeIntervalSince(from) > 3 * 3600 else { return nil }
+    let f = DateFormatter()
+    f.calendar = denver
+    f.timeZone = denver.timeZone
+    f.dateFormat = denver.isDate(from, inSameDayAs: entry.date) ? "h a" : "EEE h a"
+    return f.string(from: from)
+  }
+
+  /// Lock screen, under the clock, laid out like Apple's own: a small label, the top resort large
+  /// and bold, then its snow smaller and grey. The system draws lock screen widgets in one tint, so
+  /// the emphasis comes from size, weight and the secondary style rather than color.
   func lockRectangular(_ d: Display, _ top: Pick) -> some View {
     let isOvernight: Bool = { if case .overnight = d.mode { return true }; return false }()
-    return VStack(alignment: .leading, spacing: 0) {
+    var detail = inches(top.inches) + (isOvernight ? " new snow" : " expected")
+    if let stale = staleTime() { detail += " · as of \(stale)" }
+    return VStack(alignment: .leading, spacing: 1) {
       Label(shortTitle(d), systemImage: isOvernight ? "moon.stars.fill" : "cloud.snow.fill")
         .font(.caption2.weight(.semibold))
+        .foregroundStyle(.secondary)
         .widgetAccentable()
       Text(top.name)
-        .font(.headline)
+        .font(.system(.title3, design: .rounded).weight(.bold))
         .lineLimit(1)
-        .minimumScaleFactor(0.7)
-      Text(inches(top.inches))
-        .font(.system(.title3, design: .rounded).weight(.heavy))
+        .minimumScaleFactor(0.6)
+      Text(detail)
+        .font(.subheadline)
+        .foregroundStyle(.secondary)
         .monospacedDigit()
+        .lineLimit(1)
+        .minimumScaleFactor(0.8)
     }
     .frame(maxWidth: .infinity, alignment: .leading)
   }
@@ -276,4 +301,39 @@ struct FreshiesWidget: Widget {
     // Home screen (wide), and the lock screen: under the clock, and the line above it.
     .supportedFamilies([.systemMedium, .accessoryRectangular, .accessoryInline])
   }
+}
+
+// MARK: - Previews
+// Open this file in Xcode and show the canvas (Editor → Canvas, or ⌥⌘↩) to see the widget with the
+// sample data above. Each preview has two entries: morning (last night's snow) and evening (tomorrow's
+// forecast); switch between them with the timeline at the bottom of the canvas.
+
+private func todayAt(_ hour: Int) -> Date {
+  denver.date(bySettingHour: hour, minute: 0, second: 0, of: Date())!
+}
+
+#Preview("Home screen", as: .systemMedium) {
+  FreshiesWidget()
+} timeline: {
+  Entry(date: todayAt(8), summary: Provider.sample)
+  Entry(date: todayAt(19), summary: Provider.sample)
+  Entry(date: todayAt(19), summary: nil)
+}
+
+#Preview("Lock screen", as: .accessoryRectangular) {
+  FreshiesWidget()
+} timeline: {
+  Entry(date: todayAt(8), summary: Provider.sample)
+  Entry(date: todayAt(19), summary: Provider.sample)
+  // The hourly update stalled: the data is from 7 PM the day before.
+  Entry(date: todayAt(8), summary: Summary(
+    generated: denver.date(byAdding: .hour, value: -13, to: todayAt(8))!.timeIntervalSince1970,
+    overnight: Provider.sample.overnight, forecast: Provider.sample.forecast))
+}
+
+#Preview("Lock screen, one line", as: .accessoryInline) {
+  FreshiesWidget()
+} timeline: {
+  Entry(date: todayAt(8), summary: Provider.sample)
+  Entry(date: todayAt(19), summary: Provider.sample)
 }
