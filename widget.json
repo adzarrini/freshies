@@ -1,0 +1,108 @@
+{
+ "generated": 1797689051,
+ "overnight": {
+  "date": "2026-12-19",
+  "top": [
+   {
+    "id": "keystone",
+    "name": "Keystone",
+    "inches": 0.3,
+    "past3": 0.8
+   },
+   {
+    "id": "winter-park",
+    "name": "Winter Park",
+    "inches": 0.3,
+    "past3": 0.6
+   },
+   {
+    "id": "vail",
+    "name": "Vail",
+    "inches": 0,
+    "past3": 0.2
+   }
+  ]
+ },
+ "forecast": [
+  {
+   "date": "2026-12-19",
+   "top": [
+    {
+     "id": "arapahoe-basin",
+     "name": "Arapahoe Basin",
+     "inches": 0
+    },
+    {
+     "id": "breckenridge",
+     "name": "Breckenridge",
+     "inches": 0
+    },
+    {
+     "id": "copper",
+     "name": "Copper Mountain",
+     "inches": 0
+    }
+   ]
+  },
+  {
+   "date": "2026-12-20",
+   "top": [
+    {
+     "id": "arapahoe-basin",
+     "name": "Arapahoe Basin",
+     "inches": 0
+    },
+    {
+     "id": "breckenridge",
+     "name": "Breckenridge",
+     "inches": 0
+    },
+    {
+     "id": "copper",
+     "name": "Copper Mountain",
+     "inches": 0
+    }
+   ]
+  },
+  {
+   "date": "2026-12-21",
+   "top": [
+    {
+     "id": "vail",
+     "name": "Vail",
+     "inches": 1.7
+    },
+    {
+     "id": "winter-park",
+     "name": "Winter Park",
+     "inches": 1.3
+    },
+    {
+     "id": "copper",
+     "name": "Copper Mountain",
+     "inches": 1
+    }
+   ]
+  },
+  {
+   "date": "2026-12-22",
+   "top": [
+    {
+     "id": "vail",
+     "name": "Vail",
+     "inches": 0.5
+    },
+    {
+     "id": "copper",
+     "name": "Copper Mountain",
+     "inches": 0.4
+    },
+    {
+     "id": "keystone",
+     "name": "Keystone",
+     "inches": 0.3
+    }
+   ]
+  }
+ ]
+}
