@@ -20,6 +20,8 @@
   },
   "devDependencies": {
     "@types/react": "~19.3.0",
+    "eslint": "^9.39.5",
+    "eslint-config-expo": "~58.0.4",
     "patch-package": "^8.0.1",
     "typescript": "~6.0.3"
   },
@@ -30,7 +32,8 @@
     "web": "expo start --web",
     "deploy:web": "./scripts/deploy-web.sh",
     "ios:device": "expo run:ios --device --configuration Release",
-    "postinstall": "patch-package"
+    "postinstall": "patch-package",
+    "lint": "expo lint"
   },
   "private": true,
   "packageManager": "yarn@1.22.22+sha512.a6b2f7906b721bba3d67d4aff083df04dad64c399707841b7acf00f6b133b7ac24255f2652fa22ae3534329dc6180534e98d17432037ff6fd140556e2bb3137e"
