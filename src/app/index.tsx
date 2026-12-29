@@ -91,7 +91,7 @@ export default function ResortList() {
             <ResortBadge resort={item.resort} />
             <View style={{ flex: 1 }}>
               <View style={styles.nameRow}>
-                <Text style={[styles.name, { color: t.text }]} numberOfLines={1}>{item.resort.name}</Text>
+                <Text style={[styles.name, { color: t.text }]}>{item.resort.name}</Text>
                 {item.resort.pass.map((p) => <PassPill key={p} pass={p} />)}
               </View>
               <Text style={[styles.meta, { color: t.muted }]}>
@@ -108,13 +108,15 @@ export default function ResortList() {
             {item.forecast ? (
               <View style={styles.totals}>
                 <Text style={[styles.big, { color: item.summit >= 0.05 ? t.snow : t.muted }]}>{snow(item.summit)}</Text>
-                <Text style={[styles.small, { color: t.muted }]}>next 7 days · base {snow(item.base)}</Text>
+                {/* Two short lines: this column doesn't shrink, so a long one squeezes the resort name on a phone. */}
+                <Text style={[styles.small, { color: t.muted }]}>next 7 days</Text>
+                <Text style={[styles.small, { color: t.muted }]}>base {snow(item.base)}</Text>
               </View>
             ) : null}
           </View>
           {item.days.length ? (
             <View style={{ marginTop: 10 }}>
-              <SnowBars past={{ label: 'Last night', value: item.nightSnow }} days={item.days} max={barMax} />
+              <SnowBars past={{ label: 'Night', value: item.nightSnow }} days={item.days} max={barMax} />
             </View>
           ) : null}
         </Pressable>
@@ -137,7 +139,8 @@ const styles = StyleSheet.create({
   error: { padding: 12, borderRadius: 10 },
   card: { borderRadius: 14, padding: 14 },
   cardTop: { flexDirection: 'row', alignItems: 'center', gap: 12 },
-  nameRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  // Wraps, so the pass pill drops below a long name instead of cutting it off.
+  nameRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', columnGap: 6, rowGap: 2 },
   rank: { fontSize: 13, fontWeight: '700', width: 14, marginRight: -4 },
   name: { fontSize: 17, fontWeight: '700', flexShrink: 1 },
   meta: { fontSize: 12.5, marginTop: 2 },
