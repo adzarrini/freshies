@@ -1,0 +1,108 @@
+{
+ "generated": 1798917786,
+ "overnight": {
+  "date": "2027-01-02",
+  "top": [
+   {
+    "id": "keystone",
+    "name": "Keystone",
+    "inches": 0.1,
+    "past3": 0.3
+   },
+   {
+    "id": "arapahoe-basin",
+    "name": "Arapahoe Basin",
+    "inches": 0,
+    "past3": 0.1
+   },
+   {
+    "id": "copper",
+    "name": "Copper Mountain",
+    "inches": 0,
+    "past3": 0
+   }
+  ]
+ },
+ "forecast": [
+  {
+   "date": "2027-01-02",
+   "top": [
+    {
+     "id": "vail",
+     "name": "Vail",
+     "inches": 2
+    },
+    {
+     "id": "breckenridge",
+     "name": "Breckenridge",
+     "inches": 0.6
+    },
+    {
+     "id": "copper",
+     "name": "Copper Mountain",
+     "inches": 0.6
+    }
+   ]
+  },
+  {
+   "date": "2027-01-03",
+   "top": [
+    {
+     "id": "copper",
+     "name": "Copper Mountain",
+     "inches": 1.4
+    },
+    {
+     "id": "breckenridge",
+     "name": "Breckenridge",
+     "inches": 1.2
+    },
+    {
+     "id": "arapahoe-basin",
+     "name": "Arapahoe Basin",
+     "inches": 1
+    }
+   ]
+  },
+  {
+   "date": "2027-01-04",
+   "top": [
+    {
+     "id": "vail",
+     "name": "Vail",
+     "inches": 0.1
+    },
+    {
+     "id": "arapahoe-basin",
+     "name": "Arapahoe Basin",
+     "inches": 0
+    },
+    {
+     "id": "breckenridge",
+     "name": "Breckenridge",
+     "inches": 0
+    }
+   ]
+  },
+  {
+   "date": "2027-01-05",
+   "top": [
+    {
+     "id": "arapahoe-basin",
+     "name": "Arapahoe Basin",
+     "inches": 0
+    },
+    {
+     "id": "breckenridge",
+     "name": "Breckenridge",
+     "inches": 0
+    },
+    {
+     "id": "copper",
+     "name": "Copper Mountain",
+     "inches": 0
+    }
+   ]
+  }
+ ]
+}

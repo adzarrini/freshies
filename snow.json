@@ -1,0 +1,329 @@
+{
+ "generated": 1798917765,
+ "resorts": {
+  "winter-park": {
+   "problems": [],
+   "report": {
+    "lastNight": 0.0,
+    "past3": 0.0,
+    "past7": 1.0,
+    "updated": 1798913908,
+    "area": "Summit"
+   },
+   "noaa": {
+    "lastNight": 0.0,
+    "past3": 0.0,
+    "asOf": 1798891200,
+    "past7": 0.0,
+    "past7AsOf": 1798891200,
+    "lastNightReady": true,
+    "lastNightAsOf": 1798891200
+   }
+  },
+  "arapahoe-basin": {
+   "problems": [],
+   "report": {
+    "lastNight": 0.0,
+    "past3": 0.0,
+    "past7": 0.0,
+    "updated": 1798903337,
+    "area": "Mid-Mountain"
+   },
+   "patrol": [
+    {
+     "id": "CAABM",
+     "name": "A-Basin Mid-Mountain",
+     "elevationFt": 11660,
+     "method": "board",
+     "latest": 1798916400,
+     "lastNight": 0.1,
+     "past3": 0.3,
+     "past7": 0.5
+    }
+   ],
+   "noaa": {
+    "lastNight": 0.0,
+    "past3": 0.0,
+    "asOf": 1798891200,
+    "past7": 0.2,
+    "past7AsOf": 1798891200,
+    "lastNightReady": true,
+    "lastNightAsOf": 1798891200
+   }
+  },
+  "keystone": {
+   "problems": [],
+   "patrol": [
+    {
+     "id": "CAKSS",
+     "name": "Keystone Snow Study plot",
+     "elevationFt": 11761,
+     "method": "board",
+     "latest": 1798916400,
+     "lastNight": 0.1,
+     "past3": 0.5,
+     "past7": 1.1
+    }
+   ],
+   "noaa": {
+    "lastNight": 0.0,
+    "past3": 0.0,
+    "asOf": 1798891200,
+    "past7": 0.0,
+    "past7AsOf": 1798891200,
+    "lastNightReady": true,
+    "lastNightAsOf": 1798891200
+   }
+  },
+  "breckenridge": {
+   "problems": [],
+   "noaa": {
+    "lastNight": 0.0,
+    "past3": 0.0,
+    "asOf": 1798891200,
+    "past7": 0.0,
+    "past7AsOf": 1798891200,
+    "lastNightReady": true,
+    "lastNightAsOf": 1798891200
+   }
+  },
+  "vail": {
+   "problems": [],
+   "patrol": [
+    {
+     "id": "CAVMM",
+     "name": "Vail Mid-Mountain",
+     "elevationFt": 10303,
+     "method": "board",
+     "latest": 1798916400,
+     "lastNight": 0.0,
+     "past3": 0.0,
+     "past7": 0.0
+    },
+    {
+     "id": "CAVPQ",
+     "name": "Vail Patrol HQ",
+     "elevationFt": 11248,
+     "method": "height",
+     "latest": 1798916400,
+     "lastNight": 0.0,
+     "past3": 0.0,
+     "past7": 1.4
+    }
+   ],
+   "noaa": {
+    "lastNight": 0.0,
+    "past3": 0.0,
+    "asOf": 1798891200,
+    "past7": 0.0,
+    "past7AsOf": 1798891200,
+    "lastNightReady": true,
+    "lastNightAsOf": 1798891200
+   }
+  },
+  "copper": {
+   "problems": [],
+   "report": {
+    "lastNight": 0.0,
+    "past3": 0.0,
+    "past7": 0.0,
+    "updated": 1798891242,
+    "area": ""
+   },
+   "noaa": {
+    "lastNight": 0.0,
+    "past3": 0.0,
+    "asOf": 1798891200,
+    "past7": 0.0,
+    "past7AsOf": 1798891200,
+    "lastNightReady": true,
+    "lastNightAsOf": 1798891200
+   }
+  },
+  "steamboat": {
+   "problems": [],
+   "report": {
+    "lastNight": 0.0,
+    "past3": 0.0,
+    "past7": 1.0,
+    "updated": 1798907959,
+    "area": "Storm Peak"
+   },
+   "noaa": {
+    "lastNight": 0.0,
+    "past3": 0.0,
+    "asOf": 1798891200,
+    "past7": 0.03,
+    "past7AsOf": 1798891200,
+    "lastNightReady": true,
+    "lastNightAsOf": 1798891200
+   }
+  },
+  "crested-butte": {
+   "problems": [],
+   "noaa": {
+    "lastNight": 0.0,
+    "past3": 0.0,
+    "asOf": 1798891200,
+    "past7": 0.0,
+    "past7AsOf": 1798891200,
+    "lastNightReady": true,
+    "lastNightAsOf": 1798891200
+   }
+  },
+  "aspen-mountain": {
+   "problems": [],
+   "report": {
+    "lastNight": 0.0,
+    "past3": 0.0,
+    "past7": 0.0,
+    "updated": 1798917360,
+    "area": "24 h total"
+   },
+   "patrol": [
+    {
+     "id": "CAAXM",
+     "name": "Aspen Mountain, Gents Ridge base",
+     "elevationFt": 10122,
+     "method": "board",
+     "latest": 1798916400,
+     "lastNight": 0.0,
+     "past3": 0.0,
+     "past7": 0.0
+    },
+    {
+     "id": "CAAXT",
+     "name": "Aspen Mountain, Gents Ridge top",
+     "elevationFt": 11162,
+     "method": "board",
+     "latest": 1798916400,
+     "lastNight": 0.0,
+     "past3": 0.4,
+     "past7": 1.2
+    },
+    {
+     "id": "CAAXH",
+     "name": "Aspen Mountain, Far East",
+     "elevationFt": 11250,
+     "method": "height",
+     "latest": 1798916400,
+     "lastNight": 0.0,
+     "past3": 0.0,
+     "past7": 0.0
+    }
+   ],
+   "noaa": {
+    "lastNight": 0.0,
+    "past3": 0.0,
+    "asOf": 1798891200,
+    "past7": 0.0,
+    "past7AsOf": 1798891200,
+    "lastNightReady": true,
+    "lastNightAsOf": 1798891200
+   }
+  },
+  "aspen-highlands": {
+   "problems": [],
+   "report": {
+    "lastNight": 0.0,
+    "past3": 0.0,
+    "past7": 0.0,
+    "updated": 1798917360,
+    "area": "24 h total"
+   },
+   "patrol": [
+    {
+     "id": "CACL9",
+     "name": "Aspen Highlands, Cloud 9",
+     "elevationFt": 10828,
+     "method": "height",
+     "latest": 1798916400,
+     "lastNight": 0.0,
+     "past3": 0.0,
+     "past7": 0.0
+    },
+    {
+     "id": "CANWD",
+     "name": "Aspen Highlands, Northwoods",
+     "elevationFt": 11800,
+     "method": "height",
+     "latest": 1798916400,
+     "lastNight": 2.0,
+     "past3": 2.0,
+     "past7": 3.3
+    }
+   ],
+   "noaa": {
+    "lastNight": 0.0,
+    "past3": 0.0,
+    "asOf": 1798891200,
+    "past7": 0.0,
+    "past7AsOf": 1798891200,
+    "lastNightReady": true,
+    "lastNightAsOf": 1798891200
+   }
+  },
+  "snowmass": {
+   "problems": [],
+   "report": {
+    "lastNight": 0.0,
+    "past3": 0.0,
+    "past7": 0.0,
+    "updated": 1798917360,
+    "area": "24 h total"
+   },
+   "patrol": [
+    {
+     "id": "CATLS",
+     "name": "Snowmass, Timberline",
+     "elevationFt": 11522,
+     "method": "board",
+     "latest": 1798916400,
+     "lastNight": 0.0,
+     "past3": 0.0,
+     "past7": 0.0
+    }
+   ],
+   "noaa": {
+    "lastNight": 0.0,
+    "past3": 0.0,
+    "asOf": 1798891200,
+    "past7": 0.0,
+    "past7AsOf": 1798891200,
+    "lastNightReady": true,
+    "lastNightAsOf": 1798891200
+   }
+  },
+  "buttermilk": {
+   "problems": [],
+   "report": {
+    "lastNight": 0.0,
+    "past3": 0.0,
+    "past7": 0.0,
+    "updated": 1798917360,
+    "area": "24 h total"
+   },
+   "patrol": [
+    {
+     "id": "CACL9",
+     "name": "Aspen Highlands, Cloud 9",
+     "elevationFt": 10828,
+     "method": "height",
+     "latest": 1798916400,
+     "lastNight": 0.0,
+     "past3": 0.0,
+     "past7": 0.0
+    }
+   ],
+   "noaa": {
+    "lastNight": 0.0,
+    "past3": 0.0,
+    "asOf": 1798891200,
+    "past7": 0.0,
+    "past7AsOf": 1798891200,
+    "lastNightReady": true,
+    "lastNightAsOf": 1798891200
+   }
+  }
+ }
+}
